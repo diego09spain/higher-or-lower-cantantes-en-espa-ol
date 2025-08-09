@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Juego Higher or Lower - Artistas Hispanos</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #1a1a1a, #0d0d0d);
+    color: #f5f5f5;
+    text-align: center;
+    margin: 0;
+    padding: 0;
+  }
+  h1 {
+    margin-top: 20px;
+    font-size: 2.5em;
+    color: #ffcc00;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+  }
+  #juego {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 50px;
+    margin-top: 40px;
+    flex-wrap: wrap;
+  }
+  .artista {
+    background-color: rgba(34, 34, 34, 0.95);
+    padding: 20px;
+    border-radius: 15px;
+    width: 250px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    transition: transform 0.3s ease;
+  }
+  .artista:hover {
+    transform: translateY(-5px);
+  }
+  .artista img {
+    width: 100%;
+    border-radius: 15px;
+    height: 250px;
+    object-fit: cover;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+  }
+  .nombre {
+    font-size: 1.4em;
+    margin: 10px 0;
+    font-weight: bold;
+    color: #ffcc00;
+  }
+  .oyentes {
+    font-size: 1em;
+    margin-bottom: 10px;
+    color: #ccc;
+  }
+  .botones button {
+    padding: 10px 20px;
+    margin: 5px;
+    border: none;
+    font-size: 1em;
+    cursor: pointer;
+    border-radius: 8px;
+    font-weight: bold;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .botones button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  }
+  .mas { background: linear-gradient(45deg, #28a745, #34d058); color: white; }
+  .menos { background: linear-gradient(45deg, #dc3545, #ff4d6d); color: white; }
+  #contador {
+    font-size: 1.5em;
+    margin-top: 20px;
+    font-weight: bold;
+  }
+  #mensaje {
+    font-size: 2.2em;
+    margin-top: 30px;
+    color: #ff4d4d;
+    text-shadow: 0 2px 5px rgba(0,0,0,0.4);
+    transition: transform 0.3s ease;
+  }
+</style>
+</head>
+<body>
+
+<h1>Higher or Lower: Artistas Hispanos</h1>
+<div id="contador">Puntos: 0</div>
+<div id="juego">
+  <div class="artista" id="izquierda">
+    <img id="imgIzq" src="">
+    <div class="nombre" id="nombreIzq"></div>
+    <div class="oyentes" id="oyentesIzq"></div>
+  </div>
+  <div class="artista" id="derecha">
+    <img id="imgDer" src="">
+    <div class="nombre" id="nombreDer"></div>
+    <div class="botones">
+      <button class="mas" onclick="elegir(true)">Más</button>
+      <button class="menos" onclick="elegir(false)">Menos</button>
+    </div>
+    <div class="oyentes" id="oyentesDer"></div>
+  </div>
+</div>
+<div id="mensaje"></div>
+
+<script>
+const artistas = [
+  { nombre: "Quevedo", oyentes: 30_909_135, imagen: "https://yt3.googleusercontent.com/lUkgGqUdmDu6JlftN606h8O9lNpH_9sFX6xR5VnVOV6Usbv-2SNz5GRCit5C4wdJLIsAfClZ=s900-c-k-c0x00ffffff-no-rj" },
+  { nombre: "Bad Bunny", oyentes: 81_617_658, imagen: "https://i.scdn.co/image/ab6761610000e5eb81f47f44084e0a09b5f0fa13" },
+  { nombre: "Duki", oyentes: 16_548_523, imagen: "https://images.sk-static.com/images/media/profile_images/artists/9235114/huge_avatar" },
+  { nombre: "Rosalía", oyentes: 20_231_876, imagen: "https://hips.hearstapps.com/hmg-prod/images/singer-rosalia-attends-the-red-carpet-for-the-los40-music-news-photo-1667993125.jpg?crop=0.669xw:1.00xh;0.166xw,0&resize=1200:*" },
+  { nombre: "Karol G", oyentes: 53_768_047, imagen: "https://i.scdn.co/image/ab6761610000e5eb4b0754aefc9db490e02205ec" },
+  { nombre: "Rauw Alejandro", oyentes: 49_535_455, imagen: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTpDtsOFtsjCdQVWhLEkpJC2ohdb9ERDXhQnA&s" },
+  { nombre: "Anuel AA", oyentes: 35_198_682, imagen: "https://i.scdn.co/image/ab6761610000e5eba23ceb177745632b517cb7b2" },
+  { nombre: "Shakira", oyentes: 67_324_557, imagen: "https://hips.hearstapps.com/hmg-prod/images/shakira-ruptura-pique-67ed1a39532bd.jpg?crop=0.780xw:1.00xh;0.111xw,0&resize=1200:*" },
+  { nombre: "Sebastián Yatra", oyentes: 23_949_550, imagen: "https://yt3.googleusercontent.com/g2dG5kFUJ6hwgBq-DATUx5E3uBZk2LP_OrGnSkTL5em4wMypjjwkHGLHJT3p6QepcbtBqwNK=s900-c-k-c0x00ffffff-no-rj" },
+  { nombre: "Nicky Jam", oyentes: 35_680_353, imagen: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/Nicky_Jam.jpg/640px-Nicky_Jam.jpg" },
+  { nombre: "Ozuna", oyentes: 44_955_842, imagen: "https://i.scdn.co/image/ab6761610000e5eb463e10d5f1a533ddd6eb9a04" },
+  { nombre: "C. Tangana", oyentes: 10_687_299, imagen: "https://upload.wikimedia.org/wikipedia/commons/c/c8/Goyas_2025_-_C_Tangana_%28cropped%29.jpg" },
+  { nombre: "Jhayco", oyentes: 27_158_679, imagen: "https://i.scdn.co/image/ab6761610000e5ebcc45cb8a69f59976e2895b8c" },
+  { nombre: "Feid", oyentes: 38_900_500, imagen: "https://i.scdn.co/image/ab6761610000e5eb961f8d198c115a5442c03e0b" },
+  { nombre: "Saiko", oyentes: 11_600_936 , imagen: "https://cdn-images.dzcdn.net/images/artist/3043a18022677b1fd95cb043d00bab63/1900x1900-000000-80-0-0.jpg" },
+  { nombre: "Young Miko", oyentes: 19_577_004 , imagen: "https://i.scdn.co/image/ab6761610000e5eb6e3c3f86459730d6c8f74232" },
+  { nombre: "Omar Montes", oyentes: 6_602_478 , imagen: "https://yt3.googleusercontent.com/FhNaRxgba_LPTEVwbJGMSE1YOBWSTiJps0N-Z9hpvUqegHag-LKEFdEIhKq5z9_Y3juWqJnupG0=s900-c-k-c0x00ffffff-no-rj" },
+  { nombre: "Alejo", oyentes: 2_508_215 , imagen: "https://www.pandorasevilla.com/wp-content/uploads/2025/01/alejo-cantante.jpg" },
+  { nombre: "Mora", oyentes: 21_756_567 , imagen: "https://image-cdn-ak.spotifycdn.com/image/ab67706c0000da84628c2f7bb1018462a2cfddfa" },
+  { nombre: "Raul Clyde", oyentes: 728_488 , imagen: "https://i.scdn.co/image/ab676161000051745891f906938229d36db6951e" },
+  { nombre: "Tainy", oyentes: 23_482_384 , imagen: "https://pbs.twimg.com/profile_images/1678197897488211969/NtXEpUuo_400x400.jpg" },
+  { nombre: "Beéle", oyentes: 39_390_763 , imagen: "https://cdn-images.dzcdn.net/images/artist/517e60ed50f56034769b7e845a71e35c/500x500.jpg" },
+  { nombre: "Trueno", oyentes: 13_202_588 , imagen: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSb8-iwCJBfrwSf7Yb110ZBGXp46HmgEl4xww&s" },
+  { nombre: "De La Rose", oyentes: 16_445_576 , imagen: "https://i.scdn.co/image/ab6761610000e5ebe7a66e01fb32b127653840d0" },
+  { nombre: "Omar Courtz", oyentes: 22_500_767 , imagen: "https://i.scdn.co/image/ab6761610000e5eb6270ba142ce97c0b644024e9" },
+  { nombre: "Eladio Carrion", oyentes: 19_258_994 , imagen: "https://i.scdn.co/image/ab6761610000e5eb78a3800c3ef6e6e5f5cfc9a2" },
+  { nombre: "Nicki Nicole", oyentes: 18_277_298 , imagen: "https://cdn-images.dzcdn.net/images/artist/7b4261dc1d0a02c4437d8cd418bea481/500x500.jpg" },
+  { nombre: "Daddy Yankee", oyentes: 55_347_573 , imagen: "https://static.wikia.nocookie.net/esmusic/images/3/38/Daddy_Yankee.jpg/revision/latest?cb=20171127224755" }
+];
+
+let puntos = 0;
+let artistaIzq, artistaDer;
+let artistasAcertados = [];
+
+function nuevoArtista(excepto) {
+  let disponibles = artistas.filter(a => a.nombre !== excepto?.nombre && !artistasAcertados.includes(a.nombre));
+  if (disponibles.length === 0) {
+    artistasAcertados = [];
+    disponibles = artistas.filter(a => a.nombre !== excepto?.nombre);
+  }
+  return disponibles[Math.floor(Math.random() * disponibles.length)];
+}
+
+function iniciarJuego() {
+  puntos = 0;
+  artistasAcertados = [];
+  document.getElementById("mensaje").textContent = "";
+  artistaIzq = nuevoArtista();
+  artistaDer = nuevoArtista(artistaIzq);
+  mostrarArtistas();
+}
+
+function mostrarArtistas() {
+  document.getElementById("imgIzq").src = artistaIzq.imagen;
+  document.getElementById("nombreIzq").textContent = artistaIzq.nombre;
+  document.getElementById("oyentesIzq").textContent = `${artistaIzq.oyentes.toLocaleString()} oyentes`;
+
+  document.getElementById("imgDer").src = artistaDer.imagen;
+  document.getElementById("nombreDer").textContent = artistaDer.nombre;
+  document.getElementById("oyentesDer").textContent = "";
+  document.getElementById("contador").textContent = `Puntos: ${puntos}`;
+}
+
+function elegir(esMas) {
+  const correcto = esMas 
+    ? artistaDer.oyentes > artistaIzq.oyentes
+    : artistaDer.oyentes < artistaIzq.oyentes;
+
+  document.getElementById("oyentesDer").textContent = `${artistaDer.oyentes.toLocaleString()} oyentes`;
+
+  if (correcto) {
+    puntos++;
+    artistasAcertados.push(artistaIzq.nombre);
+    artistaIzq = artistaDer;
+    artistaDer = nuevoArtista(artistaIzq);
+    setTimeout(mostrarArtistas, 1000);
+  } else {
+    document.getElementById("mensaje").textContent = "¡Has perdido!";
+    puntos = 0;
+    setTimeout(iniciarJuego, 2000);
+  }
+}
+
+iniciarJuego();
+</script>
+
+</body>
+</html>
